@@ -88,12 +88,14 @@ class SampleGenerator():
     def _initialize_rng(self):
         # set seed for random number generator
         seed = self.seed
+        seed_msg = f"Using seed {seed} for random number generator"
         if seed.lower()=="none":
             seed = None
-        seed_msg = f"Using seed {seed} for random number generator"
+            seed_msg = f"Run random number generator with random seed."
         print(seed_msg)
 
         # set random number generator
+        seed_converted = None
         if isinstance(seed, str):
             seed_converted = self.__convert_string_to_int(seed)
 

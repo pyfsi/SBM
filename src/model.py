@@ -242,7 +242,7 @@ class Model():
                 mass_inserted += mass_bubble
                 iter = 0
 
-                out_txt = f"\t\t inserted at position={position_bubble} and mass={mass_bubble}"
+                out_txt = f"\t\t [PASS] inserted at position={position_bubble} and mass={mass_bubble}"
                 self.logger.info(out_txt)
             else:
                 iter = iter+1
