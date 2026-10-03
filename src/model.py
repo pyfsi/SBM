@@ -3,8 +3,6 @@ from utils import PI
 from .sample_generator import SampleGenerator
 
 class Model():
-    MAX_INSERT_ITER = 1000
-
     def __init__(self, config, data, logger):
         # configuration
         self.density_gas = float(config["cfd"]["rho_g"])
@@ -20,6 +18,7 @@ class Model():
         self.intersect_boundary = config["model"]["intersect_boundary"]
         self.intersect_bubble = config["model"]["intersect_bubble"]
         self.seed = str(config["model"].get("seed", None))
+        self.max_iter = int(config["model"].get("max_iter", 10000))
 
         # sampling config
         self.use_discrete_sampling = bool(config["model"]["sampling"].get("discrete", False))
@@ -50,7 +49,7 @@ class Model():
         self.velocity[:,:,:] = self.velocity_bc * self.inlet_data.normal[None, None, :]
 
         # print log
-        start_msg = f"Start bubble calculation for time interval {block_idx}"
+        start_msg = f"Model bubble insertion for time interval {block_idx}"
         self.logger.info(start_msg)
         print(start_msg)
 
@@ -69,7 +68,6 @@ class Model():
         self.logger.info(inserted_mass_msg)
 
         self.inlet_data.store_block_data(self.alpha, self.velocity)
-
         self._store_buffer()
 
     # ===== Protected functions =====
@@ -247,33 +245,12 @@ class Model():
             else:
                 iter = iter+1
 
-            if iter > self.MAX_INSERT_ITER:
-                raise RuntimeError(f"inlet_modelling took longer than {self.MAX_INSERT_ITER} iterations.")
+            if iter > self.max_iter:
+                inserted_mass_msg = f"\t Mass of inserted gas: {mass_inserted} kg. (Target mass: {self.mg_per_block} kg)."
+                self.logger.info(inserted_mass_msg)
+                raise RuntimeError(f"inlet_modelling took longer than {self.max_iter} iterations.")
 
         return mass_inserted
-
-    # === conversion ===
-    def _convert_to_time_idx(self, block_idx: int, rel_time_idx):
-        '''
-        Convert time index relative to time blocks to absolute time index.
-        Args:
-            rel_time_idx: relative time index
-
-        Returns:
-            the absolute time index
-        '''
-        return block_idx * self.timesteps_per_block + rel_time_idx
-
-    def _convert_to_rel_time_idx(self, block_idx: int, time_idx):
-        '''
-        Convert time index relative to time blocks to absolute time index.
-        Args:
-            time_idx: relative time index
-
-        Returns:
-            the absolute time index
-        '''
-        return time_idx - block_idx * self.timesteps_per_block
 
     # === buffer operations ===
     def _read_buffer(self):

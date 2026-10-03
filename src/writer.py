@@ -38,6 +38,10 @@ class Writer():
         self.alpha = self.inlet_data.alpha[:,:,:]
         self.velocity = self.inlet_data.velocity[:,:,:]
 
+        start_msg = f"Write boundary condition for time interval {block_idx}"
+        self.logger.info(start_msg)
+        print(start_msg)
+
     def run(self):
         self._write_boundary_data()
 

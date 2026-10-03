@@ -237,12 +237,15 @@ class SBM():
 
         # calculate bufer size based on radius
         radius_bubble = ((3.0*mg_max)/(4.0*PI*density_gas))**(1.0/3.0)
-        buffer_size = int((radius_bubble/velocity_bc)/time_step)
+        buffer_size = int((radius_bubble/velocity_bc)/time_step) * 2
 
         timesteps_per_block = int(time_block/time_step)
         self.config["_timesteps_per_block"] = timesteps_per_block
-        buffer_size = int(timesteps_per_block + buffer_size)
         self.config["_buffer_size"] = buffer_size
+
+        if (int(0.5*timesteps_per_block)<buffer_size):
+            msg = f"Number of time steps in the buffer is larger than 50\% of one block ({buffer_size}>{int(0.5*timesteps_per_block)}). "
+            raise RuntimeError(msg)
 
     # === check functions ===
     def _check_time_settings(self):
