@@ -128,6 +128,10 @@ class SBM():
             print(f"Deleting previous SBM output files.")
         os.mkdir(sbm_output_path)
 
+        # make csvs dir
+        csvs_path = os.path.join(sbm_output_path, "csvs")
+        os.mkdir(csvs_path)
+
         # === add attributes to config ===
         self.config["_output_path"] = sbm_output_path
         is_cfd_solver_openfoam = (self.config["packages"]["cfd_program"].lower() == "openfoam")

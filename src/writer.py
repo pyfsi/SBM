@@ -162,7 +162,7 @@ class Writer():
         # print csv to visualize pre-inlet domain
         self.logger.info("Saving inlet profile to csv-files.")
         csv_name = f"inlet_data_block{self.block_idx}.csv"
-        csv_file_path = os.path.join(self.output_path, csv_name)
+        csv_file_path = os.path.join(self.output_path, "csvs", csv_name)
         inlet_all_variable = np.concatenate((self.alpha[:,:n_timesteps,:], self.velocity[:,:n_timesteps,:]), axis=2)
         csv_header = "x_coord,y_coord,z_coord,alpha,velocity_x,velocity_y,velocity_z"
 
