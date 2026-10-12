@@ -20,15 +20,20 @@ COLUMN_NAMES = ["time", "total_x", "total_y", "total_z",
                 "viscous_x", "viscous_y", "viscous_z",
                 "NaN" # required, dropped later
                 ]
-LABEL_NAMES = {"total_x": "Total force in x [N]",
-               "total_y": "Total force in y [N]",
-               "total_z": "Total force in z [N]",
-               "pressure_x": "Pressure force in x [N]",
-               "pressure_y": "Pressure force in y [N]",
-               "pressure_z": "Pressure force in z [N]",
-               "viscous_x": "Viscous force in x [N]",
-               "viscous_y": "Viscous force in y [N]",
-               "viscous_z": "Viscous force in z [N]",}
+
+
+def get_label_name(var_name, key):
+    LABEL_NAMES = {"total_x": f"Total {var_name} in x [N]",
+               "total_y": f"Total {var_name} in y [N]",
+               "total_z": f"Total {var_name} in z [N]",
+               "pressure_x": f"Pressure {var_name} in x [N]",
+               "pressure_y": f"Pressure {var_name} in y [N]",
+               "pressure_z": f"Pressure {var_name} in z [N]",
+               "viscous_x": f"Viscous {var_name} in x [N]",
+               "viscous_y": f"Viscous {var_name} in y [N]",
+               "viscous_z": f"Viscous {var_name} in z [N]",}
+
+    return LABEL_NAMES[key]
 
 def read_cofr_location(probes_path):
     files = os.listdir(probes_path)
@@ -116,7 +121,8 @@ def plot_data(data: dict, var_name: str, key_type=None, marker=None,
             ncols = 3
 
         # time space plot
-        ax0.plot(x, y, label=LABEL_NAMES[key], marker=marker)
+        label_name = get_label_name(var_name, key)
+        ax0.plot(x, y, label=label_name, marker=marker)
         ax0.set_ylabel(VARIABLE_MAP[var_name])
         ax0.set_xlabel("Time [s]")
         ax0.set_xlim(np.min(x), np.max(x))
