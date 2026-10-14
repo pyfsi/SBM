@@ -1,7 +1,7 @@
 from utils import np, os, subprocess, linecache
 
 class Reader():
-    TOLERANCE = 0.01
+    TOLERANCE = 0.01 # for inlet normal calculation
 
     def __init__(self, config, data, logger):
         cfd_prog = str(config["packages"]["cfd_program"])

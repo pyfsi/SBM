@@ -25,8 +25,9 @@ class Plotter():
         self.mass_max = float(config["model"]["mass_g"]["max"])
 
         # radial position bounds
+        center = inlet_data.center
         self.pos_min = 0.0
-        self.pos_max = max(np.linalg.norm(inlet_data.min), np.linalg.norm(inlet_data.max))/2
+        self.pos_max = max(np.linalg.norm(inlet_data.min-center), np.linalg.norm(inlet_data.max-center))
 
         # inlet geometry
         self.inlet_center = inlet_data.center
