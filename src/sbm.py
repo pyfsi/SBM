@@ -1,4 +1,4 @@
-from utils import os, shutil, re, np
+from utils import os, shutil, re
 from utils import modulo
 from utils import PI
 
@@ -128,6 +128,11 @@ class SBM():
             print(f"Deleting previous SBM output files.")
         os.mkdir(sbm_output_path)
 
+        # copy config file to sbm_files
+        config_src = os.path.join(cwd, "config.yaml")
+        config_dest = os.path.join(sbm_output_path, "config.yaml")
+        shutil.copy(config_src, config_dest)
+
         # make csvs dir
         csvs_path = os.path.join(sbm_output_path, "csvs")
         os.mkdir(csvs_path)
@@ -248,7 +253,7 @@ class SBM():
         self.config["_buffer_size"] = buffer_size
 
         if (int(0.5*timesteps_per_block)<buffer_size):
-            msg = f"Number of time steps in the buffer is larger than 50\% of one block ({buffer_size}>{int(0.5*timesteps_per_block)}). "
+            msg = f"Number of time steps in the buffer is larger than 50% of one block ({buffer_size}>{int(0.5*timesteps_per_block)}). "
             raise RuntimeError(msg)
 
     # === check functions ===

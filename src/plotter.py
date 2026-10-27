@@ -3,20 +3,21 @@ from utils import np, os, plt
 class Plotter():
     def __init__(self):
         # distribution variables
-        self.variables = {"mass": "kg", "position": "m"}#, "position-y": "m", "position-z": "m"}
+        vars = ["mass", "position"]
+        self.units = {"mass": "kg", "position": "m"}
+        self.axis_title = {"mass": "Bubble mass", "position": "Radial position"}
 
         # fig and axes
-        n_vars = len(self.variables.keys())
+        n_vars = len(self.units.keys())
         self.fig, self.axs = plt.subplots(n_vars, 2, layout='constrained')
-        self.axs[0,0].title.set_text('Successful samples')
-        self.axs[0,1].title.set_text('Rejected samples')
-        for i, (var, unit) in enumerate(self.variables.items()):
-            # ax i,0 settings
-            self.axs[i,0].set_ylabel('Count [-]')
-            self.axs[i,0].set_xlabel(f'{var} [{unit}]')
-            # ax i,1 settings
-            self.axs[i,1].set_ylabel('Count [-]')
-            self.axs[i,1].set_xlabel(f'{var} [{unit}]')
+        self.axs[0,0].title.set_text('Generated bubble distribution') #Successful samples
+        self.axs[0,1].title.set_text('Total sample distribution') # successful + failed samples
+        for i, var in enumerate(vars):
+            for j in range(2):
+                # ax i,0 settings
+                self.axs[i,j].set_ylabel('Count [-]')
+                self.axs[i,j].set_xlabel(f'{self.axis_title[var]} [{self.units[var]}]')
+                self.axs[i,j].ticklabel_format(axis="x", style="sci", scilimits=(0,0))
 
     def initialize(self, config, inlet_data):
         self.output_path = config["_output_path"]
@@ -97,7 +98,7 @@ class Plotter():
 
     def save_plot(self):
         plot_path = os.path.join(self.output_path, "sbm_distribution.png")
-        plt.savefig(plot_path)
+        plt.savefig(plot_path, transparent=False)
         plt.close(self.fig)
 
     def _clear_figures(self):
@@ -112,7 +113,7 @@ class Plotter():
                     text.remove()
 
     def _plot_histograms(self):
-        for row, var in enumerate(self.variables.keys()):
+        for row, var in enumerate(self.units.keys()):
             distr = self.distribution[var]
             self._draw_histogram(distr, row, 0, color="green")
             distr_rejected =  self.distribution_rejected[var]
