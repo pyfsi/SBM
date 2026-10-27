@@ -4,11 +4,13 @@ class SampleGenerator():
     '''
     Class to generate dispersed phase inclusions by modifying the values of a 3D grid.
     '''
-    def __init__(self, config,):
+    def __init__(self, config, logger):
+        self.logger = logger
         self.seed = str(config["model"].get("seed", None))
         self.rng = self._initialize_rng()
         self.sampling_config = config["model"]["sampling"]
         self.sampling_pdfs = self._initialize_pdfs()
+
 
     def sample_random_discrete(self, fid_bounds: list, tid_bounds: list, mass_bounds:list):
         '''
@@ -88,7 +90,7 @@ class SampleGenerator():
     def _initialize_rng(self):
         # set seed for random number generator
         seed = self.seed
-        seed_msg = f"Using seed {seed} for random number generator"
+        seed_msg = f"Using seed {seed} as {type(seed)} for random number generator"
         if seed.lower()=="none":
             seed = None
             seed_msg = f"Run random number generator with random seed."
@@ -98,6 +100,7 @@ class SampleGenerator():
         seed_converted = None
         if isinstance(seed, str):
             seed_converted = self.__convert_string_to_int(seed)
+        self.logger.info(f"Seed {seed} converted to {seed_converted}")
 
         return np.random.default_rng(seed=seed_converted)
 

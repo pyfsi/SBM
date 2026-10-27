@@ -31,7 +31,7 @@ class Model():
         self.inlet_data = data
 
         # init generator for bubble definition
-        self.generator = SampleGenerator(config,)
+        self.generator = SampleGenerator(config, logger)
 
         # logger
         self.logger = logger
