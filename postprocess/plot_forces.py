@@ -6,10 +6,14 @@ cofr_pattern = r"# CofR.*"
 delimiter = r'[\s\n]+'
 
 ## USER INPUT
-NFFT = 1 << 11 # number of interpolation points for FFT
+NFFT = 1 << 14 # number of interpolation points for FFT
 F_SAMPLING = None        # sampling frequency for Welch algorithm
-PSD_XRANGE = [0, 500] # in Hz
-PSD_WINDOW = [0.00, 0.2] # in s
+PSD_XRANGE = [1e-3, 500] # in Hz
+PSD_WINDOW = [1.0, 2.0] # in s
+KEYTYPE=["total_x", "total_z"]
+PSD_ALGO = "welch" # either "welch" or "periodogram"
+
+#
 VARIABLE_MAP = {
     "force": "Force [N]",
     "moment": "Moment [Nm]",
@@ -20,7 +24,6 @@ COLUMN_NAMES = ["time", "total_x", "total_y", "total_z",
                 "viscous_x", "viscous_y", "viscous_z",
                 "NaN" # required, dropped later
                 ]
-
 
 def get_label_name(var_name, key):
     LABEL_NAMES = {"total_x": f"Total {var_name} in x [N]",
@@ -135,12 +138,23 @@ def plot_data(data: dict, var_name: str, key_type=None, marker=None,
         fs = 1/dt
         if F_SAMPLING:
             fs = F_SAMPLING
-        freq, pxx = sps.welch(y, fs=fs, nfft=NFFT,)
-        ax1.plot(freq, pxx, marker="o")
+
+        match PSD_ALGO:
+            case "welch":
+                freq, pxx = sps.welch(y, fs=fs, nfft=NFFT,)
+            case "periodogram":
+                freq, pxx = sps.periodogram(y, fs=fs, nfft=NFFT,)
+            case _:
+                print(f"Selected algorithm for PSD calculation, {PSD_ALGO}, not defined. Using Welch algorithm.")
+                freq, pxx = sps.welch(y, fs=fs, nfft=NFFT,)
+
+        ax1.semilogy(freq, pxx)
         ax1.set_ylabel("PSD [m*m/Hz]")
         ax1.set_xlabel("Frequency [Hz]")
-        ax1.set_xlim(psd_xrange[0], psd_xrange[1])
-        ax1.grid()
+        psd_min, psd_max = psd_xrange[0], psd_xrange[1]
+        ax1.set_xlim(psd_min, psd_max)
+        plt.xticks(np.arange(psd_min, psd_max, round(0.1*(psd_max-psd_min))))
+        ax1.grid(True)
 
 if __name__=="__main__":
     # get paths
@@ -153,10 +167,13 @@ if __name__=="__main__":
     psd_window = slice(int(PSD_WINDOW[0]//dt), int(PSD_WINDOW[1]//dt))
 
     # plot force data. Use key_type to filter which forces to plot.
-    plot_data(force_data, var_name="force", key_type=["total",], marker=None,
-              psd_xrange=PSD_XRANGE, psd_window=psd_window,)
-    plot_data(force_data, var_name="moment", key_type=["total",], marker=None,
-              psd_xrange=PSD_XRANGE, psd_window=psd_window,)
+    types = ["force", "moment"]
+    for t in types:
+        plot_data(force_data, var_name=t, key_type=KEYTYPE, marker=None,
+                psd_xrange=PSD_XRANGE, psd_window=psd_window,)
+        save_path = os.path.join(case_path, f"plot_{t}.png")
+        plt.savefig(save_path, transparent=True)
+
     plt.show()
 
     print("plot_forces script ended successfully.")
